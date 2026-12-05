@@ -16,3 +16,6 @@ __pycache__/
 
 # Local Week 3 evaluation outputs (videos, logs)
 /dev-challenge/week-3/outputs/
+
+# Local Week 4 evaluation outputs (videos, check images)
+/dev-challenge/week-4/outputs/
