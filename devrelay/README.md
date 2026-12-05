@@ -1,6 +1,6 @@
 # DevRelay
 
-This directory contains DevRelay usage notes and agent session transcripts for Hacktoberfest projects. Project implementation belongs in `../dev-challenge/weekend-challenge/`. DevRelay itself is installed in the user environment, outside this repository.
+This directory contains DevRelay usage notes and agent session transcripts for Hacktoberfest projects. Project implementation belongs in `../dev-challenge/week-0-weekend-challenge/`. DevRelay itself is installed in the user environment, outside this repository.
 
 ## Current Status
 

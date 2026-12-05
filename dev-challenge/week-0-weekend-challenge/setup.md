@@ -30,7 +30,7 @@ python -m pip check
 Terminal 1: start the model server and wait until it reports that it is listening:
 
 ```bash
-cd /path/to/hacktoberfest-2026/dev-challenge/weekend-challenge
+cd /path/to/hacktoberfest-2026/dev-challenge/week-0-weekend-challenge
 bash start_model_server.sh
 ```
 
@@ -38,7 +38,7 @@ Terminal 2: start the browser interface:
 
 ```bash
 source ~/.venvs/hacktoberfest-2026/bin/activate
-cd /path/to/hacktoberfest-2026/dev-challenge/weekend-challenge
+cd /path/to/hacktoberfest-2026/dev-challenge/week-0-weekend-challenge
 python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501 \
   --browser.gatherUsageStats false
 ```

@@ -2,7 +2,7 @@
 /models/
 
 # Local Weekend Challenge inference results and reviewed exports
-/dev-challenge/weekend-challenge/results/
+/dev-challenge/week-0-weekend-challenge/results/
 
 # Generated Python cache files
 __pycache__/
