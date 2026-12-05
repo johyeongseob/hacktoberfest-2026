@@ -19,3 +19,6 @@ __pycache__/
 
 # Local Week 4 evaluation outputs (videos, check images)
 /dev-challenge/week-4/outputs/
+
+# Tool-generated agent rules
+/.agents/

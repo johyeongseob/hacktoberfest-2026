@@ -151,10 +151,6 @@ Things I tried along the way that did not make the main story.
 
 A "steady" version ends a move once the gripper stops getting closer. After retraining on it, "picked up nothing" dropped from 34 to 18 of 60 at 3,000 steps (Fisher's exact test, p ≈ 0.006; the published model: 22). The steady set also had more single picks (about 450 vs 168), so this is the likely cause, not an isolated one. @ankk98 saw the same in teleop data: [idle footage teaches a policy to linger](https://dev.to/ankk98/teleoperation-data-quality-for-imitation-learning-what-actually-breaks-the-model-1abc). Slow and steady, it turns out, has to be steady.
 
-**2. Normalization statistics were not the culprit.** LeRobot replaces a checkpoint's state and action statistics with the new dataset's when fine-tuning. Keeping the original statistics barely mattered here (own item 2/10 either way at 3,000 steps), but I keep them anyway.
-
-**3. Mixing the original demos back in did not help.** To fight the forgetting, I retrained on all 457 original LIBERO-Object demos together with the scripted single picks and about 170 two-item chains (about one third human frames). Two items in order came out at 1, 3, and 1 of 80 at 3k, 6k, and 9k steps (items in the basket: 24, 33, and 34 of 160, against 26 without them), and the scene's own item stayed low (2/10 at 3k). Within the noise of 80 episodes, no gain: more of the old data did not bring the old skill back, and it did not add grounding either.
-
 ## My Agent Session
 
 I built this with Claude Code over a week. The session below is a curated slice: the diagnosis, the scripted demos, the hidden pauses, the grounding check, and the one two-item success.
