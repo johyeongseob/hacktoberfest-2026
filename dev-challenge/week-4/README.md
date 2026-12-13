@@ -3,7 +3,9 @@
 Hacktoberfest 2026 DEV Challenge, Week 4 (theme: Ghost in the Machine).
 Deadline: 2026-10-31 11:59 PM PDT (2026-11-01 15:59 KST).
 
-Status: step 1 (reproduce) done; step 2 (the asked item marked) in progress.
+Status: done. The post (updated December 2026) compares three models:
+before fine-tuning, fine-tuned without a box, and fine-tuned with the
+ground-truth box.
 
 ## Idea
 
@@ -11,12 +13,13 @@ Week 3 found a ghost in `lerobot/smolvla_libero`: asked for any item on a
 LIBERO-Object table, it picks the item that table was trained on. Scripted
 demos of every item broke that habit but did not teach the model to read the
 item name. Week 4 asks whether marking the asked item on the camera image
-(a box from a detector) does what more data did not.
+does what the scripted demos alone did not. The box here comes from the
+simulator, a perfect detector; a learned detector is left for later.
 
 1. **Reproduce** with a new training set and a test that holds out table
    layouts and item orders.
-2. **Add one detection module**: the same data with the asked item marked,
-   the same test.
+2. **Add the box**: the same data with the asked item boxed from the
+   simulator, the same test.
 
 Every command below runs from `dev-challenge/week-4` on the pod, set up as
 in [setup.md](setup.md), with the environment active.
@@ -24,10 +27,12 @@ in [setup.md](setup.md), with the environment active.
 | Folder | What |
 | --- | --- |
 | [`data`](data) | The plan: which chains are trained and which are tested |
-| [`datagen`](datagen) | Scripted demos: the controller and the recorder |
+| [`datagen`](datagen) | Scripted demos, the box, and the recorders |
 | [`train`](train) | Training-set builder and normalization statistics |
 | [`eval`](eval) | The 180-episode test |
-| [`results`](results) | Test results without videos |
+| [`results`](results) | Test results without videos, training loss, and a check of five frozen detectors |
+| [`tools`](tools) | Chart scripts |
+| [`assets`](assets) | Figures and the demo clip of the post |
 
 ## Training set: 310 episodes
 
@@ -122,7 +127,7 @@ SPLIT=test VIDEO=1 OUT=$E/heldout bash eval/run_chain_eval.sh
 
 ## Results
 
-### Before fine-tuning (smolvla_libero as published)
+### 1. Before fine-tuning (smolvla_libero as published)
 
 [`results/before-fine-tuning`](results/before-fine-tuning): `single.jsonl`,
 `trained.jsonl` (trained orders) and `heldout.jsonl` (held-out orders), one
@@ -135,11 +140,12 @@ line per episode, scenes 0 to 9 in order.
 | Two items, trained orders | 0/60; first item in 10, 17 of 120 items in the basket |
 | Two items, held-out orders | 0/60; first item in 10, 13 of 120 items in the basket |
 
-The Week 3 shortcut holds on a layout no run has trained on (Week 3,
-state 46: 10/10, 1/50, 24 of 26 wrong lifts). For this model the trained
-and held-out orders are the same test, since it never saw any of them.
+The Week 3 shortcut holds on a layout no run has trained on: Week 3
+measured the same on another layout (10/10, 1/50, 24 of 26 wrong lifts).
+For this model the trained and held-out orders are the same test, since it
+never saw any of them.
 
-### Fine-tuned on the 310 episodes (no mark)
+### 2. Fine-tuned without the box
 
 `smolvla_libero` fine-tuned on the training set above with Week 3's recipe
 (whole model, vision encoder frozen, batch 32, lr 2.5e-5, 9,000 steps,
@@ -153,15 +159,76 @@ Results: [`results/fine-tuned`](results/fine-tuned).
 | Any other item | 0/50 | 3/50 |
 | Wrong lifts that were the scene's own item | 23 of 27 | 10 of 28 |
 | Lifted nothing (other items) | 23 | 18 |
-| Two items, trained orders | 0/60; first item in 10 | 1/60; first item in 6 |
-| Two items, held-out orders | 0/60; first item in 10 | 1/60; first item in 6 |
+| Trained orders: first item in | 10/60 | 6/60 |
+| Trained orders: both items in | 0/60 | 1/60 |
+| Held-out orders: first item in | 10/60 | 6/60 |
+| Held-out orders: both items in | 0/60 | 1/60 |
 
 The shortcut is broken: a wrong pick is now the scene's own item about a
 third of the time (one in five if the five other items were picked at
-random), not 85%. But the asked item is still found 3 times in 50, and the
-scene's own item drops from 10/10 to 2/10. Trained and held-out orders
-score the same, so no order was memorized; picking the right item is the
-bottleneck. This repeats Week 3's second finding with uniform demos and a
-test that holds out layouts and orders. The two two-item successes: scene 7,
-cream cheese then chocolate pudding (trained), and scene 3, ketchup then
-salad dressing (held out). One model call takes 0.47 s on average.
+random), not 85%. But the asked item reaches the basket only 3 times in 50
+(the other 47: 28 wrong lifts, 18 lifted nothing, 1 lifted the asked item
+but missed the basket), and the scene's own item drops from 10/10 to 2/10.
+Trained and held-out orders score the same, so no order was memorized;
+picking the right item is the bottleneck. The two two-item successes:
+scene 7, cream cheese then chocolate pudding (trained), and scene 3, ketchup
+then salad dressing (held out). One model call takes 0.47 s on average.
+
+### 3. Fine-tuned with the ground-truth box
+
+The same 310 episodes, recorded again with the asked item boxed in green on
+both cameras ([`datagen/mark.py`](datagen/mark.py): the bounding box of the
+item's geoms in the simulator, projected into each camera). Once an item is
+in the basket, the box moves to the next one. The ten human demos are
+re-rendered with the box from the original LIBERO files
+([`datagen/record_originals.py`](datagen/record_originals.py)), since
+lerobot/libero keeps only their videos.
+
+```
+MARK=1 OUT=/workspace/outputs/week4/pairs30-mark bash datagen/run_record_all.sh
+python datagen/record_originals.py --root /workspace/outputs/week4/originals-mark
+python train/prepare_data.py --chains /workspace/outputs/week4/pairs30-mark/scripted-chains \
+  --originals /workspace/outputs/week4/originals-mark --out /workspace/outputs/week4/train-data/pairs30-mark
+python train/use_base_stats.py /workspace/outputs/week4/train-data/pairs30-mark
+```
+
+Fine-tuned with the same recipe as the run without the box, then tested
+with the box drawn before every model call:
+
+```
+P=/workspace/outputs/week4/train/pairs30-mark/checkpoints/009000/pretrained_model
+E=/workspace/outputs/week4/eval/pairs30-mark-gt-009000
+POLICY=$P MARK=gt OUT=$E/single bash eval/run_cross_items.sh
+POLICY=$P MARK=gt SPLIT=test_seen VIDEO=1 OUT=$E/seen bash eval/run_chain_eval.sh
+POLICY=$P MARK=gt SPLIT=test VIDEO=1 OUT=$E/heldout bash eval/run_chain_eval.sh
+```
+
+Results: [`results/gt-box-009000`](results/gt-box-009000).
+
+| Test (step 9,000) | Before fine-tuning | No box | Ground-truth box |
+| --- | --- | --- | --- |
+| Scene's own item | 10/10 | 2/10 | 8/10 |
+| Any other item | 0/50 | 3/50 | 37/50 |
+| Wrong lifts that were the scene's own item | 23 of 27 | 10 of 28 | 0 of 1 |
+| Lifted nothing (other items) | 23 | 18 | 6 |
+| Trained orders: first item in | 10/60 | 6/60 | 47/60 |
+| Trained orders: both items in | 0/60 | 1/60 | 21/60 |
+| Held-out orders: first item in | 10/60 | 6/60 | 47/60 |
+| Held-out orders: both items in | 0/60 | 1/60 | 24/60 |
+
+With the box, the table no longer decides: other items are picked almost as
+often as the scene's own, and a wrong lift almost never happens. Trained and
+held-out orders score about the same (21/60 vs 24/60), so the robot follows
+the box rather than a memorized order. The second item is the weak step:
+about half the chains that get the first item in fail on the second. One
+model call takes 0.43 s on average.
+
+The chart in the post (runs anywhere with matplotlib, from the result files):
+
+```
+python tools/plot_three_conditions.py results/before-fine-tuning results/fine-tuned results/gt-box-009000 \
+  --labels "Before fine-tuning" "Fine-tuned, no box (9k)" "Fine-tuned, ground-truth box (9k)" \
+  --out assets/three_conditions_success.png
+```
+
+Training loss of both runs: [`results/train-loss`](results/train-loss).
