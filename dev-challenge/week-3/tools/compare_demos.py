@@ -8,6 +8,11 @@ numbers, so large gaps point at what the fine-tune learned.
 
 Usage (from dev-challenge/week-3, about 35 MB of parquet files):
     python tools/compare_demos.py
+
+The scripted chain data set was a private Hub repo and was deleted in
+December 2026, so this script no longer runs as is. Its findings (the
+hidden pauses in the scripted demos) are in the Week 3 post. To run it
+again, record new chains and point SCRIPTED at them.
 """
 
 from pathlib import Path
