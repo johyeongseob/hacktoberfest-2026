@@ -22,6 +22,12 @@ uv venv --python 3.12 /workspace/venvs/hf26-week3
 source /workspace/venvs/hf26-week3/bin/activate
 uv pip install "torch>=2.7,<2.12" "torchvision>=0.22,<0.27" --index-url https://download.pytorch.org/whl/cu128
 uv pip install "lerobot[smolvla,libero]==0.6.1"
+# Newer hf-libero releases drop packages this code needs. The older one needs
+# egl-probe, which does not build with CMake 4; hf-egl-probe replaces it.
+apt install -y cmake build-essential
+export CMAKE_POLICY_VERSION_MINIMUM=3.5
+echo "egl-probe ; sys_platform == 'never'" > /tmp/override.txt
+uv pip install --override /tmp/override.txt hf-libero==0.1.4 mujoco==3.8.1 imageio==2.38.1 imageio-ffmpeg==0.6.0 h5py==3.16.0
 cat >> /workspace/venvs/hf26-week3/bin/activate <<'EOF'
 export HF_HOME=/workspace/hf
 export LIBERO_CONFIG_PATH=/workspace/.libero-hf26-week3

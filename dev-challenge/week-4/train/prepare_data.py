@@ -5,7 +5,9 @@ one is in the basket). Fine-tuning on them alone could make the robot
 forget its original single-item demos, so the first LIBERO-Object demo of
 each of the ten items from lerobot/libero (pinned revision) is copied in as
 well. The copies are written with the same features as the scripted
-recordings, then everything is merged into one LeRobot dataset.
+recordings, then everything is merged into one LeRobot dataset. The merged
+folder also gets episodes.jsonl (where every episode came from) and, for
+chains recorded with --save-states, sim_states/episode_<N>.npy.
 
 Usage (on the pod, from dev-challenge/week-4):
     python train/prepare_data.py --chains /workspace/outputs/week4/pairs30/scripted-chains \
@@ -13,8 +15,10 @@ Usage (on the pod, from dev-challenge/week-4):
 """
 
 import argparse
+import json
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -99,7 +103,20 @@ def main() -> None:
         })
     originals.save_episode()
     originals.finalize()
+    # Where each copied demo came from (the copies keep the source's order).
+    item_of = {e: item for item, found in chosen.items() for e in found}
+    (originals_root / "episodes.jsonl").write_text("".join(
+        json.dumps({"episode": i, "source": f"{REPO_ID}@{REVISION[:7]}", "source_episode": e, "items": [item_of[e]]}) + "\n"
+        for i, e in enumerate(sorted(item_of))
+    ))
     merge([*args.chains, originals_root], args.out)
+
+
+def episode_lengths(root: Path) -> Counter:
+    lengths = Counter()
+    for path in (root / "data").rglob("*.parquet"):
+        lengths.update(pq.read_table(path, columns=["episode_index"]).column("episode_index").to_pylist())
+    return lengths
 
 
 def merge(roots: list[Path], out: Path) -> None:
@@ -109,6 +126,28 @@ def merge(roots: list[Path], out: Path) -> None:
     )
     merged = LeRobotDataset(f"local/{out.name}", root=out)
     print(f"{out}: {merged.num_episodes} episodes, {merged.num_frames} frames, {len(merged.meta.tasks)} tasks")
+
+    # Carry episodes.jsonl and sim_states/ (if a root has them) over to the
+    # merged numbering: the roots are merged in order.
+    merged_lengths = episode_lengths(out)
+    offset = 0
+    episodes = []
+    for root in roots:
+        lengths = episode_lengths(root)
+        info = root / "episodes.jsonl"
+        entries = [json.loads(line) for line in open(info)] if info.exists() else []
+        for e in entries:
+            index = offset + e["episode"]
+            assert merged_lengths[index] == lengths[e["episode"]], f"{root.name} episode {e['episode']} moved"
+            states = root / "sim_states" / f"episode_{e['episode']:06d}.npy"
+            if states.exists():
+                (out / "sim_states").mkdir(exist_ok=True)
+                shutil.copy(states, out / "sim_states" / f"episode_{index:06d}.npy")
+            episodes.append({**e, "episode": index})
+        offset += len(lengths)
+    if episodes:
+        (out / "episodes.jsonl").write_text("".join(json.dumps(e) + "\n" for e in episodes))
+        print(f"wrote {out / 'episodes.jsonl'} ({len(episodes)} episodes)")
 
 
 if __name__ == "__main__":

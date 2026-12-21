@@ -1,70 +1,77 @@
-# Packing the Whole Picnic From One Lazy Sentence
+# Packing the Picnic From One Lazy Sentence
 
-Hacktoberfest 2026 DEV Challenge, Week 3 (theme: Slow and Steady: build
-something with open-weight models or open-source AI that rewards laziness).
-Deadline: 2026-10-25 11:59 PM PDT (2026-10-26 15:59 KST).
+Hacktoberfest 2026 DEV Challenge, Week 3 (theme: Slow and Steady).
 
-Status: planning. Working title.
+DEV post: [My Picnic Robot Memorized the Table, Not My Words](https://dev.to/johyeongseob/my-picnic-robot-memorized-the-table-not-my-words-1dd5)
+
+<p align="center">
+  <img src="assets/two_items_creamcheese_then_dressing.webp" alt="SmolVLA puts the cream cheese and then the salad dressing in the basket">
+</p>
+
+*"Grab the cream cheese and the salad dressing." This is the one success in
+80 two-item episodes.*
 
 ## Idea
 
-Weeks 1 and 2 asked `lerobot/smolvla_libero` to pack one picnic item at a
-time. Week 3 asks for several items in one sentence ("grab the butter and
-the ketchup") and lets the system do the rest: an open-weight LLM splits
-the request into single-item steps (and says which items are not in the
-scene), SmolVLA carries out each step in the same LIBERO-Object scene, and
-a check after each step retries what failed.
+Weeks 1 and 2 asked `lerobot/smolvla_libero` for one picnic item at a time.
+Week 3 asks for two in one sentence. The request is split into one step per
+item, SmolVLA carries out each step, and the instruction moves on once the
+simulator reports that the item is in the basket.
 
-The public LIBERO data has only single-item demos for LIBERO-Object, so the
-state "another item is already in the basket" never appears in training.
-The harder question is whether the robot can learn that state from its own
-successful runs (filtered behavior cloning), and whether it then handles
-item orders it was never trained on.
+## Results
 
-## Related work
+**The model packs the table, not the sentence.** Each LIBERO-Object scene has
+six items, but the model was trained to pick only one of them.
 
-LIBERO-10 already has two-item basket tasks with full two-item demos, and
-`smolvla_libero` was trained on them:
+| Asked for | Published | Fine-tuned on scripted demos (3k to 9k steps) |
+| --- | --- | --- |
+| The scene's own item | 10/10 | 3 to 5 of 10 |
+| Any other item | 1/50 | 3 to 5 of 50 |
+| Wrong lifts that were the scene's own item | 24 of 26 | 12 of 40 (3k), 16 of 41 (6k) |
 
-- put both the alphabet soup and the cream cheese box in the basket
-- put both the cream cheese box and the butter in the basket
-- put both the alphabet soup and the tomato sauce in the basket
+<p align="center">
+  <img src="assets/cross_items_before_after.png" alt="Every item in every scene, before and after fine-tuning">
+</p>
 
-These run first, as the reference for what full two-item demos give.
+*Left: published. Middle: fine-tuned on the first scripted demos, which had
+hidden pauses. Right: fine-tuned on the steady demos, the model in the table
+(9k steps).*
 
-## Found so far
+**Breaking the habit did not teach the item names.** A script wrote demos of
+every item from the simulator's object positions. After fine-tuning on them,
+wrong picks mostly stopped going to the scene's own item, but they did not go
+to the asked item either.
 
-- **One sentence for two items fails.** "put both the cream cheese and the
-  butter in the basket" in the cream cheese scene: 0/3; the cream cheese
-  goes in every time, the butter never.
-- **Step-by-step instructions fail too.** Switching to "pick up the butter
-  ..." after the cream cheese is in: 0/3. Butter first: 0/3, the butter
-  never goes in.
-- **The model packs the scene, not the sentence.** Asked for each of the
-  six items in each of the ten LIBERO-Object scenes (training state 10,
-  one episode each): the scene's own item 8/10, any other item 1/50; the
-  one success did not repeat (0/10 on states 11 to 20).
-- **A scripted demo can do it.** Using the object positions the simulator
-  knows, a few lines of control put one, two, and three items in the
-  basket in the cream cheese scene ([datagen/scripted_pick.py](datagen/scripted_pick.py)).
+**Two items in order: 1/80** (first item in: 15/80) with the final model.
+At about 10% per item, two in a row is about 1%.
 
-So the robot cannot collect its own successes yet (2%). Week 3 starts from
-scripted demos instead, then lets the fine-tuned robot collect its own.
+Limits: simulation only, one training run per setting, and one or two
+training layouts per scene (states 46 and 47), not the test states.
 
-## Plan
+## Folders
 
-The task is two items: the first item, then the second. Chains of three
-and four items stay in the training data but are not tested.
+| Folder | What |
+| --- | --- |
+| [`data`](data) | Which item orders are trained and which are held out |
+| [`datagen`](datagen) | Scripted demos and the recorder |
+| [`train`](train) | Training set builder and training script |
+| [`eval`](eval) | Request splitter, step-by-step rollout, every item in every scene |
+| [`tools`](tools) | Chart script and the comparison with human demos |
+| [`results`](results) | Side experiment: [normalization statistics](results/stats-ablation/README.md) |
 
-| Step | Work | Where | Status |
-| --- | --- | --- | --- |
-| M0 | LIBERO-10 two-item tasks with `smolvla_libero` (reference) | Laptop | Tried, one episode each |
-| M1 | Chains in one LIBERO-Object scene: one sentence and step by step; every item in every scene | Laptop, GPU | Done (above) |
-| B1 | Scripted pick of every item in every scene on training states; fix what fails | GPU pod | |
-| B2 | Save scripted episodes in the `lerobot/libero` format; replay one to check | Laptop, then pod | |
-| B3 | Generate chains of two to four items in mixed orders, step labels; hold some orders out | GPU pod | Done (169 of 240 recorded) |
-| B3b | Single picks of all six items in every scene, so the instruction decides the item | GPU pod | |
-| B4 | Fine-tune `smolvla_libero` on them plus one original demo per item (N = 1) | GPU pod | |
-| B5 | Test states 0 to 9: other items alone, two-item chains (trained and held-out orders), original items | GPU pod | |
-| C | Fine-tuned robot collects its own successes; train again | GPU pod | If time allows |
-| M5 | Results, videos, DEV post (a first version by 10/25 15:59 KST) | | |
+## Run it
+
+Set up the pod as in [setup.md](setup.md), then from `dev-challenge/week-3`:
+
+```
+python eval/split_request.py "grab the butter and the ketchup"
+DEVICE=cuda PARALLEL=10 INIT=46 VENV=/workspace/venvs/hf26-week3/bin/activate OUT=/workspace/outputs/week3/cross-items bash eval/run_cross_items.sh
+```
+
+The scripted data set and the fine-tuned models of this week were not kept.
+[Week 4](../week-4) records a cleaner set with the same controller, which is
+[on the Hugging Face Hub](https://huggingface.co/datasets/johyeongseob/libero-object-picnic-pairs).
+
+## Next
+
+[Week 4](../week-4) marks the asked item with a green box on the camera images.

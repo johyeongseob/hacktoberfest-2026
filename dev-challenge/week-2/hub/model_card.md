@@ -66,7 +66,7 @@ results and 95% intervals: [tables.md](https://github.com/johyeongseob/hacktober
 ```
 git clone https://github.com/johyeongseob/hacktoberfest-2026.git
 cd hacktoberfest-2026/dev-challenge/week-2
-python eval/rollout.py --policy-path johyeongseob725/smolvla-libero-picnic-wordings/n1-s1000 --task-id 6 --wordings C --episodes 1 --device cpu
+python eval/rollout.py --policy-path johyeongseob/smolvla-libero-picnic-wordings/n1-s1000 --task-id 6 --wordings C --episodes 1 --device cpu
 ```
 
 Butter (`--task-id 6`) with "pack the butter for our picnic" (`--wordings C`),

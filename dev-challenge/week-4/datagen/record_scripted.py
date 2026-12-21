@@ -14,6 +14,12 @@ tried from successive training initial states until one succeeds or
 --max-tries runs out (the first success is kept). Chain i starts at state
 10 + 7i (mod 40, within 10 to 49), so different chains see different tables.
 
+With --save-states, the flattened MuJoCo state of every stored frame (the
+same form as the "states" of the LIBERO HDF5 files) goes to
+ROOT/sim_states/episode_<N>.npy, so the frames can be rendered again later
+(for example with a box or mask) without running the controller. Saving
+reads the simulator only, so the recording is the same with or without it.
+
 Usage (from dev-challenge/week-4; datagen/run_record_all.sh runs all scenes):
     python datagen/record_scripted.py --task-id 1 --root /workspace/outputs/week4/check
 """
@@ -63,6 +69,7 @@ def main() -> None:
     parser.add_argument("--max-tries", type=int, default=40)
     parser.add_argument("--pace", choices=list(PACES), default="steady", help="scripted_pick.py PACES")
     parser.add_argument("--mark", action="store_true", help="Box the asked item on both cameras (datagen/mark.py)")
+    parser.add_argument("--save-states", action="store_true", help="Also save the MuJoCo state of every frame")
     parser.add_argument("--root", type=Path, required=True, help="New dataset folder")
     args = parser.parse_args()
 
@@ -86,23 +93,34 @@ def main() -> None:
     )
     init_states = suite.get_task_init_states(args.task_id)
     log = []
+    saved = 0
     part, parts = map(int, args.part.split("/"))
     for i, chain in enumerate(chains):
         if i % parts != part:
             continue
         for t in range(args.max_tries):
             k = 10 + (7 * i + t) % 40  # training states 10 to 49 only
-            frames = []
+            frames, states = [], []
+
             # The sim is looked up at every step: a reset can replace it.
-            record = lambda o, a, l: frames.append(to_frame(o, a, l, env.env.sim if args.mark else None))
+            def record(o, a, l):
+                frames.append(to_frame(o, a, l, env.env.sim if args.mark else None))
+                if args.save_states:
+                    states.append(env.env.sim.get_state().flatten())
+
             result = run_episode(env, init_states[k], chain, recorder=record, per_item=True, pace=args.pace)
             if result["success"]:
                 for frame in frames:
                     dataset.add_frame(frame)
                 dataset.save_episode()
+                if args.save_states:
+                    (args.root / "sim_states").mkdir(exist_ok=True)
+                    np.save(args.root / "sim_states" / f"episode_{saved:06d}.npy", np.stack(states))
+                saved += 1
                 break
         entry = {"task_id": args.task_id, "items": chain, "init_state": k, "success": result["success"],
-                 "tries": t + 1, "frames": len(frames) if result["success"] else 0}
+                 "tries": t + 1, "frames": len(frames) if result["success"] else 0,
+                 "episode": saved - 1 if result["success"] else None}
         log.append(entry)
         print(json.dumps(entry), flush=True)
     dataset.finalize()

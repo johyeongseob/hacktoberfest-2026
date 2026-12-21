@@ -2,7 +2,8 @@
 
 Follow-up to Week 4 of the Hacktoberfest 2026 DEV Challenge.
 
-Status: plan (December 2026). Nothing has run yet.
+Status: in progress. The data set is rebuilt and on the Hugging Face Hub:
+[johyeongseob/libero-object-picnic-pairs](https://huggingface.co/datasets/johyeongseob/libero-object-picnic-pairs).
 
 ## Goal
 
@@ -52,17 +53,23 @@ One marker interface used both to render training images from the saved
 states and at test time before every model call:
 `marker(frame, asked item) -> marked camera images`.
 
+- Move first: `detect.py` and `check_detector.py` from Week 4 (`datagen/`
+  and `eval/`) to this folder. They belong here, but Week 4's
+  `eval/chain_rollout.py` imports `detect.py`, so remove its
+  `--mark detector` option at the same time and rerun one Week 4 episode
+  with `--mark none` and one with `--mark gt` to check it.
 - Markers: none, exact box (Week 4 `datagen/mark.py`), detector box; a mask
   later.
 - Done when: re-rendering with the exact box reproduces the Week 4 boxed
   images, and a short test run with each marker works end to end.
-- Fallback: keep the Week 4 `--mark none|gt|detector` path and add the
-  detector box to it only.
+- Fallback: instead of a new pipeline, copy Week 4's `eval/chain_rollout.py`
+  here with its `--mark none|gt|detector` option and add the detector box to
+  it only.
 
 ### 3. A detector that finds the asked item
 
 Frozen detectors miss most items: in the Week 4 check
-([`results/detectors`](../week-4/results/detectors)), the best, OWLv2, put
+([`results/frozen-detectors`](results/frozen-detectors)), the best, OWLv2, put
 its top box on the asked item in 35 of 120 questions (10 scenes x 6 items
 x 2 cameras) on the test layout. So a detector is fine-tuned, with the
 exact boxes from the saved states as labels, on the training layouts only.

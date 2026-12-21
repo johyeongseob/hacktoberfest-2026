@@ -82,6 +82,12 @@ CUDA than the driver supports). The version range matches LeRobot 0.6.1.
 ```
 uv pip install "torch>=2.7,<2.12" "torchvision>=0.22,<0.27" --index-url https://download.pytorch.org/whl/cu128
 uv pip install "lerobot[smolvla,libero]==0.6.1"
+# Newer hf-libero releases drop packages this code needs. The older one needs
+# egl-probe, which does not build with CMake 4; hf-egl-probe replaces it.
+apt install -y cmake build-essential
+export CMAKE_POLICY_VERSION_MINIMUM=3.5
+echo "egl-probe ; sys_platform == 'never'" > /tmp/override.txt
+uv pip install --override /tmp/override.txt hf-libero==0.1.4 mujoco==3.8.1 imageio==2.38.1 imageio-ffmpeg==0.6.0 h5py==3.16.0
 python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 ```
 
@@ -172,12 +178,12 @@ one-line README, which the model card replaces later:
 
 ```
 echo "Week 2 checkpoints (private, work in progress)." > /tmp/README.md
-hf upload johyeongseob725/smolvla-libero-picnic-wordings /tmp/README.md README.md --private
+hf upload johyeongseob/smolvla-libero-picnic-wordings /tmp/README.md README.md --private
 ```
 
 If it fails with a permission error, log in again with "Paste an access
 token" and a Write token (step 5), then repeat. Check on
-https://huggingface.co/johyeongseob725/smolvla-libero-picnic-wordings that
+https://huggingface.co/johyeongseob/smolvla-libero-picnic-wordings that
 the repository exists and shows as private.
 
 ## 8. Run the experiment
@@ -256,7 +262,7 @@ checkpoint of each run (the step in `<run>-val.json`, not
 
 ```
 cd /workspace/hacktoberfest-2026/dev-challenge/week-2
-python hub/upload_chosen.py --repo johyeongseob725/smolvla-libero-picnic-wordings --runs n1-s1000 n3-s1000 n5-s1000 n10-s1000 n20-s1000 n40-s1000
+python hub/upload_chosen.py --repo johyeongseob/smolvla-libero-picnic-wordings --runs n1-s1000 n3-s1000 n5-s1000 n10-s1000 n20-s1000 n40-s1000
 ```
 
 Leave out runs that did not finish. (After the write-up, the repository was
@@ -266,7 +272,7 @@ is N = 5 and `s1000` is the training seed 1000, not a step.
 Later, any of them runs on the laptop CPU, for example:
 
 ```
-python eval/rollout.py --policy-path johyeongseob725/smolvla-libero-picnic-wordings/n5-s1000 --task-id 6 --wordings C --episodes 1 --device cpu
+python eval/rollout.py --policy-path johyeongseob/smolvla-libero-picnic-wordings/n5-s1000 --task-id 6 --wordings C --episodes 1 --device cpu
 ```
 
 ## 11. Before terminating the pod

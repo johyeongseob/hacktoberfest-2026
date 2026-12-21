@@ -1,11 +1,23 @@
 # Exorcising the Training Table
 
 Hacktoberfest 2026 DEV Challenge, Week 4 (theme: Ghost in the Machine).
-Deadline: 2026-10-31 11:59 PM PDT (2026-11-01 15:59 KST).
 
-Status: done. The post (updated December 2026) compares three models:
-before fine-tuning, fine-tuned without a box, and fine-tuned with the
-ground-truth box.
+The post compares three models: before fine-tuning, fine-tuned without a box,
+and fine-tuned with the ground-truth box.
+
+DEV post: [My Picnic Robot Was Haunted by Its Training Table. A Green Box Showed It the Way](https://dev.to/johyeongseob/my-picnic-robot-is-haunted-by-the-table-it-trained-on-5ej0)
+
+<p align="center">
+  <img src="assets/scene3_creamcheese_then_ketchup_three_conditions.webp" alt="Three robots given the same request, cream cheese and then ketchup: before fine-tuning, fine-tuned without a box, and fine-tuned with a green box around the asked item">
+</p>
+
+*The same request, "cream cheese, then ketchup". Left to right: before
+fine-tuning, fine-tuned without a box, and fine-tuned with the box. None of
+them trained on this table layout or this item order.*
+
+<p align="center">
+  <img src="assets/three_conditions_success.png" alt="Success rates of the three models on the single-pick and two-item tests">
+</p>
 
 ## Idea
 
@@ -30,8 +42,8 @@ in [setup.md](setup.md), with the environment active.
 | [`datagen`](datagen) | Scripted demos, the box, and the recorders |
 | [`train`](train) | Training-set builder and normalization statistics |
 | [`eval`](eval) | The 180-episode test |
-| [`results`](results) | Test results without videos, training loss, and a check of five frozen detectors |
-| [`tools`](tools) | Chart scripts |
+| [`results`](results) | Test results without videos, and training loss |
+| [`tools`](tools) | Chart script |
 | [`assets`](assets) | Figures and the demo clip of the post |
 
 ## Training set: 310 episodes
@@ -232,3 +244,8 @@ python tools/plot_three_conditions.py results/before-fine-tuning results/fine-tu
 ```
 
 Training loss of both runs: [`results/train-loss`](results/train-loss).
+
+## Next
+
+The box here comes from the simulator. [week-beyond](../week-beyond) plans to
+replace it with a learned detector, on the same data and the same test.

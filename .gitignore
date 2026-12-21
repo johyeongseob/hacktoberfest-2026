@@ -20,5 +20,8 @@ __pycache__/
 # Local Week 4 evaluation outputs (videos, check images)
 /dev-challenge/week-4/outputs/
 
+# Local copies of the Week 4 clip and chart for LinkedIn
+/dev-challenge/week-4/linkedin/
+
 # Tool-generated agent rules
 /.agents/

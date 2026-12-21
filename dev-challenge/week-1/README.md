@@ -2,8 +2,7 @@
 
 Hacktoberfest 2026 DEV Challenge, Week 1 (theme: Touch Grass).
 
-Status: smoke test, baseline, and paraphrase experiments done. The DEV post
-is next.
+DEV post: [Can I Ask a Robot to Pack My Picnic in My Own Words?](https://dev.to/johyeongseob/can-i-ask-a-robot-to-pack-my-picnic-in-my-own-words-40f2)
 
 <p align="center">
   <b>Alphabet soup</b><br>

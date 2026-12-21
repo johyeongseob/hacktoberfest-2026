@@ -5,7 +5,7 @@ Hacktoberfest 2026 DEV Challenge, Week 2 (theme: Side Hustle).
 DEV post: [For the Price of a Coffee, My Picnic Robot Learned
 How I Talk](https://dev.to/johyeongseob/for-the-price-of-a-coffee-my-picnic-robot-learned-how-i-talk-11n9). The six fine-tuned checkpoints and a model card are public on
 the Hugging Face Hub:
-[johyeongseob725/smolvla-libero-picnic-wordings](https://huggingface.co/johyeongseob725/smolvla-libero-picnic-wordings).
+[johyeongseob/smolvla-libero-picnic-wordings](https://huggingface.co/johyeongseob/smolvla-libero-picnic-wordings).
 
 <p align="center">
   <img src="assets/taught_C_unseen_F_n0_vs_n1.webp" alt="Four picnic items, before and after fine-tuning with one demo per item, for a taught and an unseen phrasing">
@@ -248,7 +248,7 @@ processes ran), against 1.15 s on the Week 1 laptop CPU.
 | M2 | Measure N = 0 on the GPU (the full test set) | Done |
 | M3 | Fine-tune N = 1, 3, 5, 10, 20, 40 in one run; pick each checkpoint on the validation states | Done: chosen checkpoints uploaded to a Hugging Face repo |
 | M4 | Test the chosen checkpoints; draw the figures and the result videos | Done: [Results](#results) |
-| M5 | Publish the chosen checkpoints on the Hugging Face Hub with a model card | Done: [model page](https://huggingface.co/johyeongseob725/smolvla-libero-picnic-wordings) ([hub/model_card.md](hub/model_card.md)) |
+| M5 | Publish the chosen checkpoints on the Hugging Face Hub with a model card | Done: [model page](https://huggingface.co/johyeongseob/smolvla-libero-picnic-wordings) ([hub/model_card.md](hub/model_card.md)) |
 | M6 | DEV post | Done: [published](https://dev.to/johyeongseob/for-the-price-of-a-coffee-my-picnic-robot-learned-how-i-talk-11n9) with `devchallenge`, `hf26challenge` |
 
 ## Stack
