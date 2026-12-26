@@ -26,7 +26,8 @@ LIBERO-Object table, it picks the item that table was trained on. Scripted
 demos of every item broke that habit but did not teach the model to read the
 item name. Week 4 asks whether marking the asked item on the camera image
 does what the scripted demos alone did not. The box here comes from the
-simulator, a perfect detector; a learned detector is left for later.
+simulator, a perfect detector; a learned detector was not tested with the
+robot.
 
 1. **Reproduce** with a new training set and a test that holds out table
    layouts and item orders.
@@ -245,7 +246,9 @@ python tools/plot_three_conditions.py results/before-fine-tuning results/fine-tu
 
 Training loss of both runs: [`results/train-loss`](results/train-loss).
 
-## Next
+## Limits
 
-The box here comes from the simulator. [week-beyond](../week-beyond) plans to
-replace it with a learned detector, on the same data and the same test.
+The box here comes from the simulator, so it is always right. A real robot
+would need a detector: of five frozen ones checked on the test layout, the
+best, OWLv2, found the asked item in 35 of 120 questions
+([`results/detectors`](results/detectors)).

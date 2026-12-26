@@ -36,8 +36,7 @@ hacktoberfest-2026/
 │   ├── week-1/             # Picnic Packing with SmolVLA (paraphrased instructions in LIBERO)
 │   ├── week-2/             # Teaching the Picnic Robot My Words (SmolVLA fine-tune on a rented GPU)
 │   ├── week-3/             # Two items from one sentence (SmolVLA memorized the table, not the words)
-│   ├── week-4/             # A green box around the asked item (SmolVLA with and without the box)
-│   └── week-beyond/        # Plan: a learned detector draws the box (after the challenge)
+│   └── week-4/             # A green box around the asked item (SmolVLA with and without the box)
 ├── global-hack-week/       # Global Hack Week: Hacktoberfest challenge write-ups
 │   ├── 01-registration.md  # Registration challenges
 │   └── github/             # GitHub challenges (Codespaces, repo management, Copilot)
@@ -61,8 +60,6 @@ On the Hugging Face Hub:
   SmolVLA fine-tuned in Week 2 (six checkpoints, Apache-2.0)
 - Data set: [johyeongseob/libero-object-picnic-pairs](https://huggingface.co/datasets/johyeongseob/libero-object-picnic-pairs),
   the 300 scripted episodes of Week 4, recorded again with simulator states (Apache-2.0)
-
-After the challenge: [week-beyond](dev-challenge/week-beyond/) plans to replace the simulator's box with a learned detector.
 
 ## Development Environment
 

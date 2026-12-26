@@ -86,9 +86,9 @@ Everything for this week is in [`dev-challenge/week-4`](https://github.com/johye
 
 A closed model would have given me a success rate. Open pieces let me find the ghost, watch it leave, and show the robot the way.
 
-## What's Next
+## What a Real Robot Would Need
 
-The box here is a perfect pointer from the simulator. Next, an open detector has to draw it from the camera image alone, with an open model deciding which item to point at, step by step.
+The box here is a perfect pointer from the simulator. A real robot would need a detector to draw it from the camera image alone, and that is a hard step of its own: of five open detectors I tried without fine-tuning, the best found the asked item in only 35 of 120 checks.
 
 ---
 
